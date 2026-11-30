@@ -15,6 +15,7 @@ Makes the IIT Bombay placement portal easier to use: one-click login to the plac
 - **Reading mode** (blog): dark theme and larger text. Use the **A−** / **A+** / **☀☾** buttons in the bottom-right corner. Settings are remembered.
 - **Jobs pages** (`/applicant/jobs`, `/applicant/job/...`): dark mode and zoom with the same corner buttons; the ☀☾ setting is shared with the blog.
 - **Job summary card**: on a single job page, a card at the top shows status, whether you're eligible, pay for your program, location, bond and the selection process. Long sections are trimmed, with a button to show all.
+- **Saved jobs**: click **☆ Save job** on a job's summary card, then **Saved jobs →** to open a table of everything you've saved. Search, filter (eligible, open, no bond, type, minimum CTC in LPA) and click any column header to sort. Revisiting a saved job updates its record (status, pay). **Export CSV** saves the rows currently shown (opens in Excel / Sheets); **Export JSON** / **Import JSON** back up or move your list. Pay in other currencies (e.g. USD) is sorted and filtered by its raw number, not converted.
 
 ## New-post alerts
 
@@ -53,7 +54,7 @@ Check it's running with `pgrep -a chrome`; stop it fully with `pkill chrome`. A 
 
 ## Privacy
 
-The only network requests are to `campus.placements.iitb.ac.in`, the same ones you'd make by refreshing, sent with your existing login. The list of seen post IDs is kept in Chrome's local extension storage, which isn't synced. Reading-mode settings are kept in the site's own local storage. Your password is never stored or read; login goes through IITB SSO as usual. Removing the extension deletes the stored data.
+The only network requests are to `campus.placements.iitb.ac.in`, the same ones you'd make by refreshing, sent with your existing login. The list of seen post IDs and your saved jobs are kept in Chrome's local extension storage, which isn't synced. Reading-mode settings are kept in the site's own local storage. Your password is never stored or read; login goes through IITB SSO as usual. Removing the extension deletes the stored data.
 
 ## License
 

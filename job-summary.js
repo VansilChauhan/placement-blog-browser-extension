@@ -73,6 +73,45 @@ const short = (s, cur = "INR") => {
 };
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+// "1,199,999" / "7.5" -> number; anything else -> null (so the saved-jobs page can sort numerically)
+const num = (s) => { const t = String(s ?? "").trim().replace(/,/g, ""); return /^\d+(\.\d+)?$/.test(t) ? Number(t) : null; };
+
+// Saved jobs live in chrome.storage.local under "jobs": { [id]: record }. Local only, not synced.
+async function addSaveBar(card, job) {
+  const bar = document.createElement("div");
+  bar.className = "pj-savebar";
+  const save = document.createElement("button");
+  const list = document.createElement("button");
+  save.className = list.className = "pj-toggle";
+  list.textContent = "Saved jobs →";
+  bar.append(save, list);
+  card.querySelector(".pj-head").append(bar);
+
+  const fail = () => { save.textContent = "Extension reloaded — refresh this page"; save.disabled = true; };
+  const show = (on) => { save.textContent = on ? "★ Saved" : "☆ Save job"; save.setAttribute("aria-pressed", on); };
+  let jobs;
+  try { ({ jobs = {} } = await chrome.storage.local.get("jobs")); } catch { return fail(); }
+  const saved = !!jobs[job.id];
+  show(saved);
+  // Already saved: refresh the record so status / pay changes are picked up, keeping when it was first saved.
+  if (saved) {
+    jobs[job.id] = { ...job, savedAt: jobs[job.id].savedAt, updatedAt: Date.now() };
+    chrome.storage.local.set({ jobs }).catch(() => {});
+  }
+
+  save.addEventListener("click", async () => {
+    try {
+      const { jobs = {} } = await chrome.storage.local.get("jobs");
+      const on = !jobs[job.id];
+      if (on) jobs[job.id] = { ...job, savedAt: Date.now(), updatedAt: Date.now() };
+      else delete jobs[job.id];
+      await chrome.storage.local.set({ jobs });
+      show(on);
+    } catch { fail(); }
+  });
+  list.addEventListener("click", () => { try { chrome.runtime.sendMessage({ openJobs: true }).catch(fail); } catch { fail(); } });
+}
+
 function build(view) {
   const container = view.querySelector("section.p-2 > .container") || view.querySelector("section.p-2");
   if (!container) return false;
@@ -158,6 +197,19 @@ function build(view) {
     ${group("Selection process", stepsHtml ? `<ol class="pj-steps">${stepsHtml}</ol>` : `<div class="pj-value">—</div>`)}`;
   container.prepend(card);
 
+  // ---- Save: the facts above as one record, for the "Saved jobs" page ----
+  const job = {
+    id: location.pathname, url: location.href,
+    company, role, type, status, open: statusOpen, eligible, deptListed,
+    cpi: num(cpi), bonus, currency: cur,
+    base: num(pick(mine, "Gross")), ctc: num(pick(mine, "CTC")), category: pick(mine, "Category"),
+    pay: payRows.map((r) => ({ program: pick(r, "Program"), base: num(pick(r, "Gross")), ctc: num(pick(r, "CTC")) })),
+    location: pick(facts, "Place"), accommodation: pick(facts, "Accom"), bond,
+    steps: steps.map((st) => pick(st, "Name")).filter(Boolean),
+    program: ME.program,
+  };
+  addSaveBar(card, job);
+
   // ---- Trim: eligibility tables show only ticked rows ----
   elig?.querySelectorAll("table.mat-table").forEach((t) => {
     const rows = parseMatrix(t);
@@ -225,6 +277,9 @@ style.textContent = `
     display: inline-block; font-size: 0.85em; font-weight: 600; padding: 3px 10px; border-radius: 6px;
     background: #ddf4ff; color: #0969da; border: 1px solid #54aeff;
   }
+  #pj-summary .pj-savebar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  #pj-summary .pj-savebar .pj-toggle { margin: 0; }
+  #pj-summary .pj-savebar [aria-pressed="true"] { background: #fff8c5; border-color: #bf8700; }
   #pj-summary .pj-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.1em; }
   .pj-badge { padding: 5px 12px; border-radius: 999px; font-weight: 600; font-size: 0.95em; }
   .pj-yes { background: #dafbe1; color: #116329; border: 1px solid #4ac26b; }

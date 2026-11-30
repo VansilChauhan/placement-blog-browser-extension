@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saved jobs</title>
+<link rel="icon" href="icon.png">
+<style>
+  :root {
+    --bg: #f6f8fa; --panel: #fff; --text: #1f2328; --muted: #57606a; --line: #d0d7de;
+    --accent: #0969da; --yes-bg: #dafbe1; --yes: #116329; --no-bg: #ffebe9; --no: #a40e26;
+    --warn: #9a6700; --hover: #f3f6f9; --chip: #eaeef2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15171a; --panel: #1e2125; --text: #e4e6eb; --muted: #9aa0a6; --line: #33373d;
+      --accent: #8ab4f8; --yes-bg: #12361f; --yes: #6fdd8b; --no-bg: #3d1418; --no: #ff9492;
+      --warn: #e3b341; --hover: #262a2f; --chip: #2a2e33;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { padding: 20px 24px 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; }
+  h1 { margin: 0; font-size: 1.5em; }
+  #count { color: var(--muted); }
+  .actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+  button, .btn {
+    font: 500 14px system-ui, sans-serif; padding: 6px 12px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel); color: var(--text);
+  }
+  button:hover, .btn:hover { background: var(--hover); }
+  :focus-visible { outline: 3px solid #4a90e2; outline-offset: 2px; }
+
+  .filters {
+    margin: 8px 24px 16px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--panel); display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center;
+  }
+  .filters label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .filters input[type=search] { width: min(320px, 100%); }
+  .filters input, .filters select {
+    font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--text);
+  }
+  .filters input[type=number] { width: 6em; }
+  .filters input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); }
+
+  .wrap { margin: 0 24px 24px; overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; min-width: 1100px; }
+  th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: var(--hover); }
+  th { position: sticky; top: 0; background: var(--panel); font-size: 0.85em; color: var(--muted); white-space: nowrap; }
+  th[data-key] { cursor: pointer; user-select: none; }
+  th[data-key]:hover { color: var(--text); }
+  th .arrow { display: inline-block; width: 1em; }
+  td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .company { font-weight: 600; }
+  .role a { color: var(--accent); text-decoration: none; }
+  .role a:hover { text-decoration: underline; }
+  .sub { font-size: 0.85em; color: var(--muted); }
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 0.85em; font-weight: 600; white-space: nowrap; }
+  .yes { background: var(--yes-bg); color: var(--yes); }
+  .no { background: var(--no-bg); color: var(--no); }
+  .neutral { background: var(--chip); color: var(--muted); }
+  .warn { color: var(--warn); font-weight: 600; }
+  .steps { margin: 0; padding-left: 1.2em; font-size: 0.9em; }
+  .empty { padding: 40px; text-align: center; color: var(--muted); }
+  button.remove { padding: 3px 8px; font-size: 0.85em; }
+
+  @media (max-width: 640px) {
+    header, .filters, .wrap { margin-left: 16px; margin-right: 16px; }
+    header { padding-left: 0; padding-right: 0; }
+    .actions { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Saved jobs</h1>
+  <span id="count"></span>
+  <div class="actions">
+    <button id="export-csv">Export CSV</button>
+    <button id="export-json">Export JSON</button>
+    <label class="btn">Import JSON<input id="import" type="file" accept=".json,application/json" hidden></label>
+  </div>
+</header>
+
+<div class="filters">
+  <input id="q" type="search" placeholder="Search company, role, location…" aria-label="Search">
+  <label><input id="f-eligible" type="checkbox"> Eligible only</label>
+  <label><input id="f-open" type="checkbox"> Open only</label>
+  <label><input id="f-nobond" type="checkbox"> No bond</label>
+  <label>Type <select id="f-type"><option value="">All</option></select></label>
+  <label>Min CTC (LPA) <input id="f-minctc" type="number" min="0" step="1"></label>
+  <button id="reset">Reset</button>
+</div>
+
+<div class="wrap">
+  <table>
+    <thead>
+      <tr>
+        <th data-key="company">Company<span class="arrow"></span></th>
+        <th data-key="role">Role<span class="arrow"></span></th>
+        <th data-key="type">Type<span class="arrow"></span></th>
+        <th data-key="status">Status<span class="arrow"></span></th>
+        <th data-key="eligible">Eligible<span class="arrow"></span></th>
+        <th data-key="base" class="num">Base<span class="arrow"></span></th>
+        <th data-key="ctc" class="num">CTC<span class="arrow"></span></th>
+        <th data-key="cpi" class="num">CPI cutoff<span class="arrow"></span></th>
+        <th data-key="location">Location<span class="arrow"></span></th>
+        <th data-key="bond">Bond<span class="arrow"></span></th>
+        <th data-key="steps">Selection<span class="arrow"></span></th>
+        <th data-key="savedAt">Saved<span class="arrow"></span></th>
+        <th aria-label="Remove"></th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div id="empty" class="empty" hidden></div>
+</div>
+
+<script src="jobs.js"></script>
+</body>
+</html>

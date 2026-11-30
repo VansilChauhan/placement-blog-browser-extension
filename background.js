@@ -3,6 +3,11 @@ chrome.action.onClicked.addListener(() => {
   chrome.tabs.create({ url: "https://campus.placements.iitb.ac.in/#autologin" });
 });
 
+// "Saved jobs →" on a job card asks for the saved-jobs page (content scripts can't open it directly).
+chrome.runtime.onMessage.addListener((msg, sender) => {
+  if (msg.openJobs) chrome.tabs.create({ url: chrome.runtime.getURL("jobs.html"), index: sender.tab ? sender.tab.index + 1 : undefined });
+});
+
 // ---- New-post watcher ----
 // Every minute, fetch the blog with your logged-in cookies, compare post IDs with
 // the ones already seen, and show a desktop notification (+ beep) for each new one.
