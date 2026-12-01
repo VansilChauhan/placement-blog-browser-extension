@@ -15,6 +15,7 @@ Makes the IIT Bombay placement portal easier to use: one-click login to the plac
 - **Reading mode** (blog): dark theme and larger text. Use the **A−** / **A+** / **☀☾** buttons in the bottom-right corner. Settings are remembered.
 - **Jobs pages** (`/applicant/jobs`, `/applicant/job/...`): dark mode and zoom with the same corner buttons; the ☀☾ setting is shared with the blog.
 - **Job summary card**: on a single job page, a card at the top shows status, whether you're eligible, pay for your program, location, bond and the selection process. Long sections are trimmed, with a button to show all.
+- **Roll numbers**: add yours (and friends', with a label like "Me") on the extension's **Options** page (right-click the extension icon → *Options*, or **✎ Edit** on the blog). On the blog they're highlighted, posts containing one get a gold border and a ⭐ badge, and a box above the A−/A+ buttons lists what was found with **◀ ▶** to jump between matches. Matching is whole-word and ignores case, so `23M0123` doesn't match inside `23M01234`. Only the page text is searched, not attached PDFs or images.
 - **Saved jobs**: click **☆ Save job** on a job's summary card, then **Saved jobs →** to open a table of everything you've saved. Search, filter (eligible, open, no bond, type, minimum CTC in LPA) and click any column header to sort. Revisiting a saved job updates its record (status, pay). **Export CSV** saves the rows currently shown (opens in Excel / Sheets); **Export JSON** / **Import JSON** back up or move your list. Pay in other currencies (e.g. USD) is sorted and filtered by its raw number, not converted.
 
 ## New-post alerts
@@ -22,6 +23,7 @@ Makes the IIT Bombay placement portal easier to use: one-click login to the plac
 Every minute the extension checks the blog with your logged-in session. When a new post appears you get a desktop notification with its title and three beeps. It stays until you dismiss it; clicking it opens the blog.
 
 - The first check only records the existing posts, so you aren't flooded with old ones.
+- If a new post, or an edit to an existing post (e.g. an updated shortlist), contains one of your roll numbers, you get a **⭐ Your roll number is in a post!** alert instead, saying whose number and which post, with a different, longer tune. Adding a roll number doesn't alert you for posts that already contained it.
 - If your session expires you get one **"logged out"** notification. Click it to log in again; checks resume on their own.
 
 ### Keep it running
@@ -54,7 +56,7 @@ Check it's running with `pgrep -a chrome`; stop it fully with `pkill chrome`. A 
 
 ## Privacy
 
-The only network requests are to `campus.placements.iitb.ac.in`, the same ones you'd make by refreshing, sent with your existing login. The list of seen post IDs and your saved jobs are kept in Chrome's local extension storage, which isn't synced. Reading-mode settings are kept in the site's own local storage. Your password is never stored or read; login goes through IITB SSO as usual. Removing the extension deletes the stored data.
+The only network requests are to `campus.placements.iitb.ac.in`, the same ones you'd make by refreshing, sent with your existing login. The list of seen post IDs, your roll numbers and your saved jobs are kept in Chrome's local extension storage, which isn't synced. Reading-mode settings are kept in the site's own local storage. Your password is never stored or read; login goes through IITB SSO as usual. Removing the extension deletes the stored data.
 
 ## License
 

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roll numbers</title>
+<link rel="icon" href="icon.png">
+<style>
+  :root { --bg: #f6f8fa; --panel: #fff; --text: #1f2328; --muted: #57606a; --line: #d0d7de; --accent: #0969da; --err: #a40e26; --mark: #ffe066; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #15171a; --panel: #1e2125; --text: #e4e6eb; --muted: #9aa0a6; --line: #33373d; --accent: #8ab4f8; --err: #ff9492; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px; }
+  h1 { margin: 0 0 4px; font-size: 1.5em; }
+  p.lead { margin: 0 0 20px; color: var(--muted); }
+  mark { background: var(--mark); color: #1f2328; padding: 0 3px; border-radius: 3px; }
+  form, .list { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  form { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 16px; }
+  label { display: flex; flex-direction: column; gap: 3px; font-size: 0.85em; color: var(--muted); }
+  input {
+    font: inherit; color: var(--text); background: var(--bg); padding: 6px 9px;
+    border: 1px solid var(--line); border-radius: 6px; width: 11em;
+  }
+  input.roll { text-transform: uppercase; font-variant-numeric: tabular-nums; }
+  button {
+    font: 500 14px system-ui, sans-serif; padding: 7px 14px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel); color: var(--text);
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  @media (prefers-color-scheme: dark) { button.primary { color: #15171a; } }
+  :focus-visible { outline: 3px solid #4a90e2; outline-offset: 2px; }
+  #error { color: var(--err); font-size: 0.9em; flex-basis: 100%; margin: 0; }
+  #error:empty { display: none; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: 0; }
+  .row .roll { font-weight: 700; width: 9em; font-variant-numeric: tabular-nums; }
+  .row input { flex: 1; min-width: 8em; }
+  .row button { padding: 5px 10px; }
+  .empty { color: var(--muted); margin: 0; }
+  #status { color: var(--muted); font-size: 0.85em; height: 1.5em; margin: 8px 2px 0; }
+  .notes { margin-top: 24px; color: var(--muted); font-size: 0.9em; }
+  .notes li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Roll numbers</h1>
+  <p class="lead">These are <mark>highlighted</mark> on the placement blog, and you get a special alert when a new post (or an update to a post) contains one.</p>
+
+  <form id="add">
+    <label>Roll number <input id="roll" class="roll" required autocomplete="off" placeholder="23M0123"></label>
+    <label>Label (optional) <input id="label" autocomplete="off" placeholder="Me"></label>
+    <button class="primary">Add</button>
+    <p id="error" role="alert"></p>
+  </form>
+
+  <div class="list" id="list" aria-live="polite"></div>
+  <p id="status"></p>
+
+  <ul class="notes">
+    <li>Matches whole roll numbers only, ignoring case: <b>23M0123</b> won't match inside 23M01234.</li>
+    <li>Only text on the blog page is searched. Shortlists inside attached PDFs or images can't be.</li>
+    <li>Changes apply instantly, also to open blog tabs.</li>
+  </ul>
+</main>
+<script src="options.js"></script>
+</body>
+</html>

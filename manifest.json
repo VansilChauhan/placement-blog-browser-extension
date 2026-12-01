@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "placement-blog",
-  "version": "1.8",
+  "version": "1.9",
   "description": "Auto-login to the placement blog, comfortable reading, and desktop alerts for new posts.",
   "action": {
     "default_title": "Open placement blog (auto login)"
@@ -51,6 +51,15 @@
         "job-summary.js"
       ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "*://campus.placements.iitb.ac.in/blog/*"
+      ],
+      "js": [
+        "highlight.js"
+      ],
+      "run_at": "document_idle"
     }
   ],
   "permissions": [
@@ -65,5 +74,9 @@
   ],
   "icons": {
     "128": "icon.png"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
   }
 }
