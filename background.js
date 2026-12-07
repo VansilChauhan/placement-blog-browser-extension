@@ -11,7 +11,7 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
 
 // ---- New-post watcher ----
 // Every minute, fetch the blog with your logged-in cookies, compare post IDs with
-// the ones already seen, and show a desktop notification (+ beep) for each new one.
+// the ones already seen, and show a desktop nfication (+ beep) for each new one.
 // Nothing leaves your laptop except the same request you'd make by refreshing.
 
 const BLOG = "https://campus.placements.iitb.ac.in/blog/placement/";
@@ -113,6 +113,7 @@ async function check() {
     } else if (isNew) {
       notify(`post-${p.id}`, "New placement blog post", p.title);
       postAlert = true;
+      break;
     }
   }
   const fresh = posts.filter(p => !seen.includes(p.id)).map(p => p.id);
